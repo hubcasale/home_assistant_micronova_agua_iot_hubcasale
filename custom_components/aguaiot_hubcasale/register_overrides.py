@@ -84,6 +84,48 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
                 {"value": 0, "lang": "ITA", "description": "winter"},
             ],
         },
+        # Alarm reset (the "Reset Alarm" button). The Nobis map has no reset
+        # register. On other Micronova maps (for example Jolly Mec) the reset is
+        # a write of 0 to the offset of the stove state, enabled only while the
+        # state is "alarm" or "alarm memory". The Nobis state is RAM offset 8,
+        # with 10 = ALLARME and 11 = MEM.ALM (the values of alarms_enable).
+        "allarm_reset_get": {
+            "reg_key": "allarm_reset_get",
+            "reg_type": "GET",
+            "offset": 8,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 0,
+            "set_max": 11,
+        },
+        "allarm_reset_enable": {
+            "reg_key": "allarm_reset_enable",
+            "reg_type": "ENABLE",
+            "offset": 8,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 0,
+            "set_max": 11,
+            "enable_val": [{"value": 10}, {"value": 11}],
+        },
+        "allarm_reset_set": {
+            "reg_key": "allarm_reset_set",
+            "reg_type": "SET",
+            "offset": 8,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 0,
+            "set_max": 11,
+        },
     },
 }
 
