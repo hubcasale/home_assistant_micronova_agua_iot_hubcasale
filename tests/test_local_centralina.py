@@ -63,11 +63,53 @@ async def test_not_connected_and_stale_readings_are_errors():
         await transport._fetch_device_information_session(session)
 
 
+def no_sleep(monkeypatch):
+    slept = []
+
+    async def fake_sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(local_centralina.asyncio, "sleep", fake_sleep)
+    return slept
+
+
 @pytest.mark.asyncio
-async def test_missing_controller_action_is_a_connection_error():
+async def test_missing_controller_action_is_a_connection_error(monkeypatch):
+    slept = no_sleep(monkeypatch)
     transport, session, _ = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False)
     with pytest.raises(AguaIOTConnectionError):
         await transport._fetch_device_information_session(session)
+    # at the first use it waited for the controller before giving up
+    assert sum(slept) == local_centralina.SERVICE_WAIT
+
+
+@pytest.mark.asyncio
+async def test_first_use_waits_for_the_controller_to_connect(monkeypatch):
+    slept = no_sleep(monkeypatch)
+    transport, session, services = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False)
+    checks = {"n": 0}
+    real_has_service = services.has_service
+
+    def has_service(domain, service):
+        checks["n"] += 1
+        services.available = checks["n"] > 3  # the node connects a few seconds later
+        return real_has_service(domain, service)
+
+    services.has_service = has_service
+    info = await transport._fetch_device_information_session(session)
+    assert info == {8: 8, 39: 70, 26: 106}
+    assert 0 < sum(slept) < local_centralina.SERVICE_WAIT
+
+
+@pytest.mark.asyncio
+async def test_after_a_success_a_missing_controller_fails_at_once(monkeypatch):
+    slept = no_sleep(monkeypatch)
+    transport, session, services = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]})
+    await transport._fetch_device_information_session(session)
+    services.available = False
+    with pytest.raises(AguaIOTConnectionError):
+        await transport._fetch_device_information_session(session)
+    assert slept == []
 
 
 @pytest.mark.asyncio

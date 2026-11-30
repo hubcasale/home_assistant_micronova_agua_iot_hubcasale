@@ -222,6 +222,13 @@ async def read_offsets_with_session(
 class LocalBleAguaIOT:
     """Micronova transport using the local BLE API exposed by the T009 module."""
 
+    # Wording of connection errors; transports that tunnel the protocol override it.
+    _link_label = "Bluetooth connection"
+    _link_failed_hint = (
+        "The Navel/T009 module or Bluetooth proxy dropped its connection state; "
+        "reloading the integration or resetting the BLE module may be required."
+    )
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -576,7 +583,8 @@ class LocalBleAguaIOT:
 
                 if retry and attempt == 0:
                     _LOGGER.warning(
-                        "Micronova BLE link for '%s' failed while %s (%s); retrying once with a fresh connection.",
+                        "%s for '%s' failed while %s (%s); retrying once with a fresh connection.",
+                        self._link_label,
                         device.name,
                         action,
                         err,
@@ -585,9 +593,8 @@ class LocalBleAguaIOT:
                     continue
 
                 raise AguaIOTConnectionError(
-                    f"Bluetooth connection to '{device.name}' failed while {action}. "
-                    "The Navel/T009 module or Bluetooth proxy dropped its connection state; "
-                    "reloading the integration or resetting the BLE module may be required."
+                    f"{self._link_label} to '{device.name}' failed while {action}. "
+                    f"{self._link_failed_hint}"
                 ) from err
 
     def _device_identity_id(self, device: Device) -> str:

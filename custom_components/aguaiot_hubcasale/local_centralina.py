@@ -30,22 +30,40 @@ ESPHOME_DOMAIN = "esphome"
 CALL_TIMEOUT = 45
 # after a write the controller re-reads the stove: wait for that reading before trusting the cache
 FRESH_AFTER_WRITE_WAIT = 12
+# at Home Assistant start the ESPHome node may connect after this integration: wait for its actions
+SERVICE_WAIT = 60
+SERVICE_POLL = 2
 
 
 class CentralinaAguaIOT(LocalBleAguaIOT):
     """Micronova stove reached through the boiler-room ESPHome controller."""
+
+    _link_label = "Link through the controller"
+    _link_failed_hint = (
+        "Check that the ESPHome controller is online and connected to the stove "
+        "(its 'Bluetooth diretto' switch)."
+    )
 
     def __init__(self, hass, *, centralina_device: str = DEFAULT_CENTRALINA_DEVICE, **kwargs) -> None:
         super().__init__(hass=hass, **kwargs)
         self.centralina_device = (centralina_device or DEFAULT_CENTRALINA_DEVICE).strip().replace("-", "_")
         self._letture_alla_scrittura: int | None = None
         self._ora_scrittura = 0.0
+        self._service_seen = False
 
     def _service(self, action: str) -> str:
         return f"{self.centralina_device}_{action}"
 
     async def _call(self, action: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
         service = self._service(action)
+        if not self._service_seen:
+            # first use (Home Assistant starting): give the ESPHome node time to connect
+            waited = 0
+            while waited < SERVICE_WAIT and not self.hass.services.has_service(ESPHOME_DOMAIN, service):
+                await asyncio.sleep(SERVICE_POLL)
+                waited += SERVICE_POLL
+            if waited:
+                _LOGGER.debug("Waited %s s for esphome.%s", waited, service)
         if not self.hass.services.has_service(ESPHOME_DOMAIN, service):
             raise AguaIOTConnectionError(
                 f"The controller action esphome.{service} is not available: is the ESPHome node "
@@ -64,6 +82,7 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
             raise AguaIOTConnectionError(f"esphome.{service} failed: {err}") from err
         if not isinstance(response, dict):
             raise AguaIOTConnectionError(f"Unexpected answer from esphome.{service}: {response!r}")
+        self._service_seen = True
         return response
 
     async def validate_local_connection(self) -> dict[str, Any]:
