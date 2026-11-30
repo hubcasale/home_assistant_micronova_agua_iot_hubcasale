@@ -30,7 +30,8 @@
           "update_interval": "Intervallo tra gli aggiornamenti (secondi).",
           "connection_mode": "Modalità di connessione:",
           "failure_threshold": "Aggiornamenti falliti consecutivi prima che le entità diventino non disponibili.",
-          "max_eeprom_writes_per_day": "Numero massimo di tentativi di scrittura EEPROM al giorno, per stufa"
+          "max_eeprom_writes_per_day": "Numero massimo di tentativi di scrittura EEPROM al giorno, per stufa",
+          "centralina_device": "Nome del dispositivo ESPHome della centralina"
         },
         "sections": {
           "device_fixes": {
@@ -66,7 +67,8 @@
       "options": {
         "connection_cloud": "Cloud (API Micronova)",
         "connection_bluetooth": "Bluetooth (rilevamento automatico)",
-        "connection_local_mqtt": "MQTT locale (avanzato)"
+        "connection_local_mqtt": "MQTT locale (avanzato)",
+        "connection_centralina": "Tramite la centralina del locale caldaia (ESPHome)"
       }
     },
     "chrono_days": {

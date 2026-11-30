@@ -30,6 +30,7 @@ from .const import (
     CONF_BRAND,
     CONF_BRAND_ID,
     CONF_BUFFER_READ_TIMEOUT,
+    CONF_CENTRALINA_DEVICE,
     CONF_CONNECTION_MODE,
     CONF_CUSTOMER_CODE,
     CONF_DEVICE_FIXES,
@@ -42,6 +43,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     CONF_UUID,
     CONNECTION_MODE_BLUETOOTH,
+    CONNECTION_MODE_CENTRALINA,
     CONNECTION_MODE_CLOUD,
     CONNECTION_MODE_LOCAL_MQTT,
     DEFAULT_FAILURE_THRESHOLD,
@@ -51,6 +53,7 @@ from .const import (
 from .eeprom import DEFAULT_DAILY_LIMIT
 from .fixture import create_fixture_client
 from .local_ble import DEFAULT_CHAR_UUID, DEFAULT_SERVICE_UUID, LocalBleAguaIOT
+from .local_centralina import DEFAULT_CENTRALINA_DEVICE, CentralinaAguaIOT
 from .local_mqtt import LocalMqttAguaIOT, LocalMqttSetupError
 
 _LOGGER = logging.getLogger(__name__)
@@ -200,6 +203,16 @@ class AguaIOTOptionsFlowHandler(OptionsFlowWithReload):
                 **return_kwargs,
             )
 
+        if connection_mode == CONNECTION_MODE_CENTRALINA:
+            return CentralinaAguaIOT(
+                hass=self.hass,
+                cached_devices=entry.data.get(CONF_BLE_BOOTSTRAP_DEVICES),
+                centralina_device=options.get(
+                    CONF_CENTRALINA_DEVICE, DEFAULT_CENTRALINA_DEVICE
+                ),
+                **return_kwargs,
+            )
+
         if connection_mode == CONNECTION_MODE_LOCAL_MQTT:
             return LocalMqttAguaIOT(
                 hass=self.hass,
@@ -260,12 +273,22 @@ class AguaIOTOptionsFlowHandler(OptionsFlowWithReload):
                     options=[
                         CONNECTION_MODE_CLOUD,
                         CONNECTION_MODE_BLUETOOTH,
+                        CONNECTION_MODE_CENTRALINA,
                         CONNECTION_MODE_LOCAL_MQTT,
                     ],
                     mode=selector.SelectSelectorMode.DROPDOWN,
                     translation_key="connection_mode",
                 )
             ),
+            vol.Optional(
+                CONF_CENTRALINA_DEVICE,
+                default=user_input.get(
+                    CONF_CENTRALINA_DEVICE,
+                    self.config_entry.options.get(
+                        CONF_CENTRALINA_DEVICE, DEFAULT_CENTRALINA_DEVICE
+                    ),
+                ),
+            ): str,
             vol.Optional(
                 CONF_UPDATE_INTERVAL,
                 default=user_input.get(
@@ -347,6 +370,7 @@ class AguaIOTOptionsFlowHandler(OptionsFlowWithReload):
                 await agua.connect()
                 if connection_mode in (
                     CONNECTION_MODE_BLUETOOTH,
+                    CONNECTION_MODE_CENTRALINA,
                     CONNECTION_MODE_LOCAL_MQTT,
                 ):
                     await agua.validate_local_connection()

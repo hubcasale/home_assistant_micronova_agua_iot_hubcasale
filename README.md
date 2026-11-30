@@ -83,6 +83,15 @@ You can enable this mode via the integration options after setup.
 
 For more information see [BLUETOOTH](docs/BLUETOOTH.md).
 
+## Through an ESPHome controller (fork only)
+
+When an ESPHome node already keeps the Bluetooth session with the stove module, choose **Through the boiler-room controller (ESPHome)** in the integration options and enter the ESPHome device name (default `centralina_caldaia`). Home Assistant then opens no Bluetooth connection of its own: readings come from the node's cache and every command (writes included) is forwarded by the node. Entities, their ids and their history do not change when switching mode; the EEPROM write budget still applies.
+
+The node must expose two API actions with a response:
+
+* `<device>_nobis_registri` → `{"valido", "collegata", "eta_s", "letture", "registri": {"offset": value}}`
+* `<device>_nobis_comando` with a `comando` field (the JSON `pl` of one Micronova command) → `{"ok", "risposta", "errore"}`
+
 ## Local Wi-Fi MQTT mode (advanced)
 
 This integration supports local control for Micronova stoves equipped with a Navel 2.0 Wi-Fi module.

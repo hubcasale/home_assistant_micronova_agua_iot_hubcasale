@@ -100,7 +100,8 @@
           "language": "Language for descriptions.",
           "update_interval": "Time between updates (seconds).",
           "connection_mode": "Connection mode:",
-          "max_eeprom_writes_per_day": "Maximum EEPROM write attempts per day, per stove"
+          "max_eeprom_writes_per_day": "Maximum EEPROM write attempts per day, per stove",
+          "centralina_device": "ESPHome controller device name"
         },
         "sections": {
           "device_fixes": {
@@ -136,7 +137,8 @@
       "options": {
         "connection_cloud": "Cloud (Micronova API)",
         "connection_bluetooth": "Bluetooth (auto-detect)",
-        "connection_local_mqtt": "Local MQTT (advanced)"
+        "connection_local_mqtt": "Local MQTT (advanced)",
+        "connection_centralina": "Through the boiler-room controller (ESPHome)"
       }
     },
     "chrono_days": {

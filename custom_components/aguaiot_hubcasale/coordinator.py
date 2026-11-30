@@ -27,6 +27,7 @@ from .const import (
     CONF_BRAND,
     CONF_BRAND_ID,
     CONF_BUFFER_READ_TIMEOUT,
+    CONF_CENTRALINA_DEVICE,
     CONF_CONNECTION_MODE,
     CONF_CUSTOMER_CODE,
     CONF_DEVICE_FIXES,
@@ -38,6 +39,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     CONF_UUID,
     CONNECTION_MODE_BLUETOOTH,
+    CONNECTION_MODE_CENTRALINA,
     CONNECTION_MODE_CLOUD,
     CONNECTION_MODE_LOCAL_MQTT,
     DEFAULT_FAILURE_THRESHOLD,
@@ -46,6 +48,7 @@ from .const import (
 from .eeprom import eeprom_daily_writes_for_device
 from .fixture import create_fixture_client
 from .local_ble import DEFAULT_CHAR_UUID, DEFAULT_SERVICE_UUID, LocalBleAguaIOT
+from .local_centralina import DEFAULT_CENTRALINA_DEVICE, CentralinaAguaIOT
 from .local_mqtt import LocalMqttAguaIOT
 
 _LOGGER = logging.getLogger(__name__)
@@ -138,6 +141,15 @@ class AguaIOTDataUpdateCoordinator(DataUpdateCoordinator):
                 ),
                 char_uuid=config_entry.options.get(
                     CONF_BLE_CHAR_UUID, DEFAULT_CHAR_UUID
+                ),
+                **client_kwargs,
+            )
+        elif connection_mode == CONNECTION_MODE_CENTRALINA:
+            self.agua = CentralinaAguaIOT(
+                hass=hass,
+                cached_devices=config_entry.data.get(CONF_BLE_BOOTSTRAP_DEVICES),
+                centralina_device=config_entry.options.get(
+                    CONF_CENTRALINA_DEVICE, DEFAULT_CENTRALINA_DEVICE
                 ),
                 **client_kwargs,
             )

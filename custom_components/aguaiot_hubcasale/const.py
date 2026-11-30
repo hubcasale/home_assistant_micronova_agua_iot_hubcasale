@@ -116,6 +116,8 @@ CONF_BLE_CHAR_UUID = "ble_char_uuid"
 CONNECTION_MODE_CLOUD = "connection_cloud"
 CONNECTION_MODE_BLUETOOTH = "connection_bluetooth"
 CONNECTION_MODE_LOCAL_MQTT = "connection_local_mqtt"
+CONNECTION_MODE_CENTRALINA = "connection_centralina"
+CONF_CENTRALINA_DEVICE = "centralina_device"
 
 # Naming variants such as temp_air2_get are found by the register aliases.
 AIR_VARIANTS = ["air", "air_palm"]
