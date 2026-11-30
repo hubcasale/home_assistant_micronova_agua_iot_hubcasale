@@ -1,0 +1,174 @@
+# Sorvegliante dell'originale (vincentwolsink/home_assistant_micronova_agua_iot).
+#
+# Ogni giorno controlla l'ultima release dell'originale. Se non è ancora nel
+# nostro master:
+#   1. prova l'unione su un ramo auto/upstream-<versione>;
+#   2. se l'unione riesce fa girare tutte le prove (compreso il confronto
+#      delle entità per ogni modello: tests/snapshots/fixture_entities.json);
+#   3. pubblica il ramo e apre una segnalazione con l'esito e il link per
+#      creare la pull request. Con dei conflitti la segnalazione elenca i
+#      file da sistemare a mano.
+# Una versione già segnalata (issue con lo stesso titolo, aperta o chiusa)
+# non viene segnalata di nuovo. Si può lanciare anche a mano (Run workflow).
+
+name: Sorveglia l'originale
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rifai la prova anche se la versione è già stata segnalata"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: vincentwolsink/home_assistant_micronova_agua_iot
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Ultima versione dell'originale
+        id: up
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          git remote add upstream "https://github.com/$UPSTREAM.git"
+          git fetch --quiet --no-tags upstream "refs/tags/${tag}:refs/tags/upstream/${tag}"
+          title="Originale $tag"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "upstream/$tag" HEAD; then
+            echo "Versione $tag già unita nel master."
+            echo "state=merged" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          known=$(gh issue list --state all --search "\"$title\" in:title" --json title \
+                  --jq "[.[] | select(.title | startswith(\"$title\"))] | length")
+          if [ "$known" != "0" ] && [ "${{ inputs.force || false }}" != "true" ]; then
+            echo "Versione $tag già segnalata."
+            echo "state=known" >> "$GITHUB_OUTPUT"
+          else
+            echo "state=new" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prova l'unione
+        id: merge
+        if: steps.up.outputs.state == 'new'
+        run: |
+          set -uo pipefail
+          tag="${{ steps.up.outputs.tag }}"
+          branch="auto/upstream-$tag"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B "$branch"
+          if git -c merge.renameLimit=5000 merge --no-ff --no-edit \
+               -m "Merge upstream $tag" "upstream/$tag" > merge.log 2>&1; then
+            echo "result=clean" >> "$GITHUB_OUTPUT"
+            git diff --stat "HEAD^1" HEAD -- . ':!tests/snapshots' > diffstat.txt || true
+          else
+            echo "result=conflict" >> "$GITHUB_OUTPUT"
+            { git status --porcelain | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' || true; } > conflicts.txt
+            git merge --abort || true
+          fi
+          cat merge.log
+
+      - uses: actions/setup-python@v5
+        if: steps.merge.outputs.result == 'clean'
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Prove
+        id: tests
+        if: steps.merge.outputs.result == 'clean'
+        run: |
+          set -uo pipefail
+          python -m pip install --quiet --upgrade pip
+          pip install --quiet -r requirements.txt
+          if python -m pytest -q -p no:cacheprovider > pytest.log 2>&1; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+          fi
+          tail -n 40 pytest.log
+
+      - name: Pubblica il ramo
+        if: steps.merge.outputs.result == 'clean'
+        run: git push --force origin "${{ steps.merge.outputs.branch }}"
+
+      - name: Apri la segnalazione
+        if: steps.up.outputs.state == 'new'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.up.outputs.tag }}"
+          branch="${{ steps.merge.outputs.branch }}"
+          merge="${{ steps.merge.outputs.result }}"
+          tests="${{ steps.tests.outputs.result }}"
+          repo="${{ github.repository }}"
+          run_url="${{ github.server_url }}/$repo/actions/runs/${{ github.run_id }}"
+          {
+            echo "L'originale ha pubblicato **[$tag](https://github.com/$UPSTREAM/releases/tag/$tag)**."
+            echo
+            if [ "$merge" = "conflict" ]; then
+              outcome="conflitti da risolvere"
+              echo "### ❌ Unione con conflitti"
+              echo
+              echo "File da sistemare a mano:"
+              echo
+              echo '```'
+              cat conflicts.txt
+              echo '```'
+              echo
+              echo "Un file nuovo dell'originale in \`custom_components/aguaiot/\` va spostato in \`custom_components/aguaiot_hubcasale/\`."
+            elif [ "$tests" = "ok" ]; then
+              outcome="pronta, prove superate"
+              echo "### ✅ Unione riuscita, prove superate"
+              echo
+              echo "Ramo pubblicato: \`$branch\`. Prima di unire controlla che la versione nel \`manifest.json\` e le note siano giuste."
+              echo
+              echo "**[Crea la pull request](https://github.com/$repo/compare/master...$branch?expand=1)**"
+            else
+              outcome="prove fallite"
+              echo "### ⚠️ Unione riuscita, ma alcune prove falliscono"
+              echo
+              echo "Ramo pubblicato: \`$branch\` ([confronto](https://github.com/$repo/compare/master...$branch))."
+              echo "Se fallisce \`test_fixture_entities\`, l'originale cambia le entità di qualche modello: controllare che \`nobis_polygon\` resti uguale."
+              echo
+              echo '<details><summary>Ultime righe delle prove</summary>'
+              echo
+              echo '```'
+              tail -n 40 pytest.log
+              echo '```'
+              echo '</details>'
+            fi
+            if [ -s diffstat.txt ]; then
+              echo
+              echo '<details><summary>File cambiati dall'"'"'unione</summary>'
+              echo
+              echo '```'
+              cat diffstat.txt
+              echo '```'
+              echo '</details>'
+            fi
+            echo
+            echo "_Esecuzione: [$run_url]($run_url)_"
+          } > body.md
+          gh issue create --title "${{ steps.up.outputs.title }}: $outcome" --body-file body.md
