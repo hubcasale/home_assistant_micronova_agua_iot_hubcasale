@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 from .aguaiot import AguaIOTError
 from .clock import clock_values, has_clock
 from .const import BUTTONS, DOMAIN, translation_key
+from .registers import bind_descriptions
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,11 +24,12 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     for device in agua.devices:
         if has_clock(device.registers):
             buttons.append(AguaIOTSyncClockButton(coordinator, device))
-        for button in BUTTONS:
-            # The enable register depends on the stove state, so it drives
-            # availability instead of creation.
-            if button.key in device.registers:
-                buttons.append(AguaIOTHeatingButton(coordinator, device, button))
+        # The enable register depends on the stove state, so it drives
+        # availability instead of creation. The clock button above is ours
+        # (clock.py); upstream sync_clock descriptions are skipped.
+        register_buttons = [b for b in BUTTONS if not b.sync_clock]
+        for button in bind_descriptions(device, register_buttons, check_enabled=False):
+            buttons.append(AguaIOTHeatingButton(coordinator, device, button))
 
     async_add_entities(buttons, True)
 

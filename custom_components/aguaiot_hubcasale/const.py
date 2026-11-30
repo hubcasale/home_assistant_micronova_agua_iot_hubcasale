@@ -72,13 +72,16 @@ class AguaIOTTimeEntityDescription(TimeEntityDescription):
 
 
 @dataclass
+class AguaIOTButtonEntityDescription(ButtonEntityDescription):
+    sync_clock: bool = False
+
+
+@dataclass
 class AguaIOTCanalizationEntityDescription(ClimateEntityDescription):
     key_temp_set: str | None = None
     key_temp_get: str | None = None
-    key_temp2_get: str | None = None
     key_vent_set: str | None = None
     key_enable: str | None = None
-    key2_enable: str | None = None
 
 
 DOMAIN = "aguaiot_hubcasale"
@@ -114,11 +117,20 @@ CONNECTION_MODE_CLOUD = "connection_cloud"
 CONNECTION_MODE_BLUETOOTH = "connection_bluetooth"
 CONNECTION_MODE_LOCAL_MQTT = "connection_local_mqtt"
 
-AIR_VARIANTS = ["air", "air2", "air3", "air_palm"]
+# Naming variants such as temp_air2_get are found by the register aliases.
+AIR_VARIANTS = ["air", "air_palm"]
 WATER_VARIANTS = ["water", "water_boiler", "water_puffer", "h2o", "h2o_mandata"]
 
 MODE_WOOD = "Wood"
 MODE_PELLETS = "Pellet"
+
+CLOCK_REGISTERS = (
+    "clock_hour_set",
+    "clock_minute_set",
+    "calendar_day_set",
+    "calendar_month_set",
+    "calendar_year_set",
+)
 
 STATUS_OFF = ["OFF", "FINAL CLEANING", "CLEANING FINAL", "STOP", "SHUT OFF", "0", "6"]
 STATUS_IDLE = [
@@ -179,6 +191,11 @@ ENDPOINTS = {
     "Easy Connect Poêle": {
         CONF_CUSTOMER_CODE: "354925",
         CONF_API_URL: "https://remote.mcz.it",
+    },
+    "EK Home (Edilkamin)": {
+        CONF_CUSTOMER_CODE: "315792",
+        CONF_API_URL: "https://iot-01.edilkamin.com",
+        CONF_BRAND_ID: "1",
     },
     "Elcofire Pellet Home": {
         CONF_CUSTOMER_CODE: "132679",
@@ -734,7 +751,7 @@ SWITCHES = (
 )
 
 BUTTONS = (
-    ButtonEntityDescription(
+    AguaIOTButtonEntityDescription(
         key="allarm_reset_set",
         name="Reset Alarm",
         icon="mdi:alarm-light-off-outline",
@@ -868,10 +885,8 @@ CLIMATE_CANALIZATIONS = (
         name="Canalization {id}",
         key=r"canalization_(?P<id>[a-zA-Z0-9]+)_set",
         key_enable="canalization_{id}_enable",
-        key2_enable="canalization_2{id}_enable",
         key_temp_set="canalization_{id}_temp_air_set",
         key_temp_get="canalization_{id}_temp_air_get",
-        key_temp2_get="canalization_2{id}_temp_air_get",
         key_vent_set="canalization_{id}_vent_set",
         icon="mdi:fan",
     ),
@@ -884,10 +899,8 @@ CLIMATE_CANALIZATIONS = (
         name="Vent {id}",
         key=r"vent_(?P<id>(front|rear))_set",
         key_enable="vent_{id}_enable",
-        key2_enable="vent_{id}2_enable",
         key_temp_set="temp_{id}_set",
         key_temp_get="temp_{id}_get",
-        key_temp2_get="temp_{id}2_get",
         icon="mdi:fan",
     ),
     AguaIOTCanalizationEntityDescription(
