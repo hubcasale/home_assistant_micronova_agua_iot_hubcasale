@@ -37,7 +37,8 @@
           "device_fixes": {
             "name": "Correzioni specifiche per dispositivo",
             "data": {
-              "air_temp_fix": "[Jolly Mec] Ignora la temperatura aria errata con termostato esterno."
+              "air_temp_fix": "[Jolly Mec] Ignora la temperatura aria errata con termostato esterno.",
+              "fan_modes_fix": "[Loto Multiair] Consenti le modalità ventola descritte dalla stufa fuori dai limiti, come OFF."
             }
           }
         }

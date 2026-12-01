@@ -4,6 +4,7 @@ import logging
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import EntityCategory
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -69,8 +70,9 @@ class AguaIOTSyncClockButton(CoordinatorEntity, ButtonEntity):
                 clock_values(dt_util.now()), limit_value_raw=True
             )
         except (ValueError, AguaIOTError) as err:
-            _LOGGER.error("Failed to set the device clock, error: %s", err)
-            return
+            raise HomeAssistantError(
+                f"Failed to synchronize the clock of '{self._device.name}': {err}"
+            ) from err
         await self.coordinator.async_request_refresh()
 
 
@@ -113,8 +115,6 @@ class AguaIOTHeatingButton(CoordinatorEntity, ButtonEntity):
             await self._device.set_register_value(self.entity_description.key, 0)
             await self.coordinator.async_request_refresh()
         except AguaIOTError as err:
-            _LOGGER.error(
-                "Failed to press '%s', error: %s",
-                f"{self._device.name} {self.entity_description.name}",
-                err,
-            )
+            raise HomeAssistantError(
+                f"Failed to press '{self._device.name} {self.entity_description.name}': {err}"
+            ) from err

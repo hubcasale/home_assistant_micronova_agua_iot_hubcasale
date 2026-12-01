@@ -17,8 +17,8 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/hubcasale/home_assistant_micronova_agua_iot_hubcasale/issues",
   "requirements": [
-    "simpleeval",
+    "simpleeval==1.0.8",
     "aiomqtt==2.5.1"
   ],
-  "version": "2.6.0"
+  "version": "2.7.0"
 }
