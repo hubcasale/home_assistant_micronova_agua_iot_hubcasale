@@ -14,7 +14,9 @@ else:
     httpx2.alias_httpx()
 
 COMPONENT_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "custom_components", "aguaiot_hubcasale")
+    os.path.join(
+        os.path.dirname(__file__), "..", "custom_components", "aguaiot_hubcasale"
+    )
 )
 COMPONENT_PACKAGE = "aguaiot_component"
 

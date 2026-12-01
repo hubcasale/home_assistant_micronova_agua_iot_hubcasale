@@ -8,7 +8,11 @@ from datetime import datetime, timedelta, timezone
 from tests.helpers import build_device_from_fixture
 
 _CLOCK_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "custom_components", "aguaiot_hubcasale", "clock.py"
+    os.path.dirname(__file__),
+    "..",
+    "custom_components",
+    "aguaiot_hubcasale",
+    "clock.py",
 )
 _spec = importlib.util.spec_from_file_location("aguaiot_clock", _CLOCK_PATH)
 clock = importlib.util.module_from_spec(_spec)

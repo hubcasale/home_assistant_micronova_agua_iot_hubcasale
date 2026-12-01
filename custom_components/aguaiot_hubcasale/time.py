@@ -3,6 +3,7 @@
 import logging
 
 from homeassistant.components.time import TimeEntity
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -77,4 +78,4 @@ class AguaIOTHeatingTime(CoordinatorEntity, TimeEntity):
             )
             await self.coordinator.async_request_refresh()
         except (ValueError, AguaIOTError) as err:
-            _LOGGER.error("Failed to set time, error: %s", err)
+            raise HomeAssistantError(f"Failed to set time: {err}") from err

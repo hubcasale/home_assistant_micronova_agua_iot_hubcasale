@@ -44,9 +44,13 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
         "(its 'Bluetooth diretto' switch)."
     )
 
-    def __init__(self, hass, *, centralina_device: str = DEFAULT_CENTRALINA_DEVICE, **kwargs) -> None:
+    def __init__(
+        self, hass, *, centralina_device: str = DEFAULT_CENTRALINA_DEVICE, **kwargs
+    ) -> None:
         super().__init__(hass=hass, **kwargs)
-        self.centralina_device = (centralina_device or DEFAULT_CENTRALINA_DEVICE).strip().replace("-", "_")
+        self.centralina_device = (
+            (centralina_device or DEFAULT_CENTRALINA_DEVICE).strip().replace("-", "_")
+        )
         self._letture_alla_scrittura: int | None = None
         self._ora_scrittura = 0.0
         self._service_seen = False
@@ -54,12 +58,16 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
     def _service(self, action: str) -> str:
         return f"{self.centralina_device}_{action}"
 
-    async def _call(self, action: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
+    async def _call(
+        self, action: str, data: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         service = self._service(action)
         if not self._service_seen:
             # first use (Home Assistant starting): give the ESPHome node time to connect
             waited = 0
-            while waited < SERVICE_WAIT and not self.hass.services.has_service(ESPHOME_DOMAIN, service):
+            while waited < SERVICE_WAIT and not self.hass.services.has_service(
+                ESPHOME_DOMAIN, service
+            ):
                 await asyncio.sleep(SERVICE_POLL)
                 waited += SERVICE_POLL
             if waited:
@@ -72,7 +80,11 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
         try:
             response = await asyncio.wait_for(
                 self.hass.services.async_call(
-                    ESPHOME_DOMAIN, service, data or {}, blocking=True, return_response=True
+                    ESPHOME_DOMAIN,
+                    service,
+                    data or {},
+                    blocking=True,
+                    return_response=True,
                 ),
                 timeout=CALL_TIMEOUT,
             )
@@ -81,7 +93,9 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
         except HomeAssistantError as err:
             raise AguaIOTConnectionError(f"esphome.{service} failed: {err}") from err
         if not isinstance(response, dict):
-            raise AguaIOTConnectionError(f"Unexpected answer from esphome.{service}: {response!r}")
+            raise AguaIOTConnectionError(
+                f"Unexpected answer from esphome.{service}: {response!r}"
+            )
         self._service_seen = True
         return response
 
@@ -90,7 +104,9 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
         result["module_address"] = f"esphome:{self.centralina_device}"
         return result
 
-    async def _fetch_device_information_session(self, session: _CentralinaSession) -> dict[int, int]:
+    async def _fetch_device_information_session(
+        self, session: _CentralinaSession
+    ) -> dict[int, int]:
         """Registers from the controller cache, plus the override offsets through the tunnel."""
         answer = await self._call("nobis_registri")
         if self._letture_alla_scrittura is not None:
@@ -120,7 +136,9 @@ class CentralinaAguaIOT(LocalBleAguaIOT):
             except (TypeError, ValueError):
                 continue
         if not info:
-            raise AguaIOTUpdateError(f"The controller '{self.centralina_device}' returned no registers.")
+            raise AguaIOTUpdateError(
+                f"The controller '{self.centralina_device}' returned no registers."
+            )
         await self._read_override_offsets(session, info)
         return info
 
@@ -155,14 +173,18 @@ class _CentralinaSession:
         return {"pl": {}}
 
     async def get_buffer_ids(self) -> list[int]:
-        response = await self.exchange(self._transport._make_enveloped_command({"Cmd": "GetBufferId"}))
+        response = await self.exchange(
+            self._transport._make_enveloped_command({"Cmd": "GetBufferId"})
+        )
         payload = response.get("pl", {})
         indexes = payload.get("Indexes") or payload.get("indexes") or []
         return [int(idx) for idx in indexes] if isinstance(indexes, list) else []
 
     async def get_buffer_reading(self, buffer_id: int) -> dict[str, Any]:
         return await self.exchange(
-            self._transport._make_enveloped_command({"Cmd": "GetBufferReading", "BufferId": int(buffer_id)})
+            self._transport._make_enveloped_command(
+                {"Cmd": "GetBufferReading", "BufferId": int(buffer_id)}
+            )
         )
 
     async def exchange(self, command: dict[str, Any]) -> dict[str, Any]:
@@ -171,7 +193,8 @@ class _CentralinaSession:
         if cmd == "Identity":
             return await self.identity()
         answer = await self._transport._call(
-            "nobis_comando", {"comando": json.dumps(payload, separators=(",", ":"), ensure_ascii=False)}
+            "nobis_comando",
+            {"comando": json.dumps(payload, separators=(",", ":"), ensure_ascii=False)},
         )
         if not answer.get("ok"):
             raise AguaIOTConnectionError(
@@ -181,11 +204,13 @@ class _CentralinaSession:
             letture = await self._transport._call("nobis_registri")
             self._transport._letture_alla_scrittura = int(letture.get("letture", 0))
             self._transport._ora_scrittura = time.monotonic()
-        from .local_ble import _parse_json_response  # noqa: PLC0415 - kept lazy for the test stubs of local_ble
+        from .local_ble import _parse_json_response
 
         try:
             return _parse_json_response(str(answer.get("risposta", "")).encode("utf-8"))
         except AguaIOTError:
             raise
-        except Exception as err:  # noqa: BLE001
-            raise AguaIOTUpdateError(f"Unreadable answer forwarded by the controller: {err}") from err
+        except Exception as err:
+            raise AguaIOTUpdateError(
+                f"Unreadable answer forwarded by the controller: {err}"
+            ) from err

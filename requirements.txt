@@ -5,3 +5,7 @@ httpx>=0.28
 simpleeval>=1.0
 homeassistant>=2026.11.0
 aiomqtt==2.5.1
+# Dipendenze dei componenti usb/hassio di HA, caricati tramite bluetooth da test_local_centralina
+aiousbwatcher
+aiohasupervisor
+serialx

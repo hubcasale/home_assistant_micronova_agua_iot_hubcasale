@@ -6,7 +6,10 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.aguaiot_hubcasale import local_centralina
-from custom_components.aguaiot_hubcasale.aguaiot import AguaIOTConnectionError, AguaIOTUpdateError
+from custom_components.aguaiot_hubcasale.aguaiot import (
+    AguaIOTConnectionError,
+    AguaIOTUpdateError,
+)
 from custom_components.aguaiot_hubcasale.local_centralina import CentralinaAguaIOT
 
 
@@ -19,7 +22,9 @@ class FakeServices:
     def has_service(self, domain, service):
         return self.available and domain == "esphome" and service in self.answers
 
-    async def async_call(self, domain, service, data, blocking=False, return_response=False):
+    async def async_call(
+        self, domain, service, data, blocking=False, return_response=False
+    ):
         self.calls.append((service, data))
         value = self.answers[service]
         if callable(value):
@@ -42,12 +47,20 @@ def make_transport(answers, available=True):
     return transport, transport._device_session(device), hass.services
 
 
-REGISTRI = {"valido": True, "collegata": True, "eta_s": 4, "letture": 7, "registri": {"8": 8, "39": 70, "26": 106}}
+REGISTRI = {
+    "valido": True,
+    "collegata": True,
+    "eta_s": 4,
+    "letture": 7,
+    "registri": {"8": 8, "39": 70, "26": 106},
+}
 
 
 @pytest.mark.asyncio
 async def test_registers_come_from_the_controller_cache():
-    transport, session, services = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]})
+    transport, session, services = make_transport(
+        {"centralina_caldaia_nobis_registri": [REGISTRI]}
+    )
     info = await transport._fetch_device_information_session(session)
     assert info == {8: 8, 39: 70, 26: 106}
     assert services.calls == [("centralina_caldaia_nobis_registri", {})]
@@ -55,10 +68,14 @@ async def test_registers_come_from_the_controller_cache():
 
 @pytest.mark.asyncio
 async def test_not_connected_and_stale_readings_are_errors():
-    transport, session, _ = make_transport({"centralina_caldaia_nobis_registri": [{**REGISTRI, "collegata": False}]})
+    transport, session, _ = make_transport(
+        {"centralina_caldaia_nobis_registri": [{**REGISTRI, "collegata": False}]}
+    )
     with pytest.raises(AguaIOTConnectionError):
         await transport._fetch_device_information_session(session)
-    transport, session, _ = make_transport({"centralina_caldaia_nobis_registri": [{**REGISTRI, "valido": False}]})
+    transport, session, _ = make_transport(
+        {"centralina_caldaia_nobis_registri": [{**REGISTRI, "valido": False}]}
+    )
     with pytest.raises(AguaIOTUpdateError):
         await transport._fetch_device_information_session(session)
 
@@ -76,7 +93,9 @@ def no_sleep(monkeypatch):
 @pytest.mark.asyncio
 async def test_missing_controller_action_is_a_connection_error(monkeypatch):
     slept = no_sleep(monkeypatch)
-    transport, session, _ = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False)
+    transport, session, _ = make_transport(
+        {"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False
+    )
     with pytest.raises(AguaIOTConnectionError):
         await transport._fetch_device_information_session(session)
     # at the first use it waited for the controller before giving up
@@ -86,7 +105,9 @@ async def test_missing_controller_action_is_a_connection_error(monkeypatch):
 @pytest.mark.asyncio
 async def test_first_use_waits_for_the_controller_to_connect(monkeypatch):
     slept = no_sleep(monkeypatch)
-    transport, session, services = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False)
+    transport, session, services = make_transport(
+        {"centralina_caldaia_nobis_registri": [REGISTRI]}, available=False
+    )
     checks = {"n": 0}
     real_has_service = services.has_service
 
@@ -104,7 +125,9 @@ async def test_first_use_waits_for_the_controller_to_connect(monkeypatch):
 @pytest.mark.asyncio
 async def test_after_a_success_a_missing_controller_fails_at_once(monkeypatch):
     slept = no_sleep(monkeypatch)
-    transport, session, services = make_transport({"centralina_caldaia_nobis_registri": [REGISTRI]})
+    transport, session, services = make_transport(
+        {"centralina_caldaia_nobis_registri": [REGISTRI]}
+    )
     await transport._fetch_device_information_session(session)
     services.available = False
     with pytest.raises(AguaIOTConnectionError):
@@ -115,8 +138,12 @@ async def test_after_a_success_a_missing_controller_fails_at_once(monkeypatch):
 @pytest.mark.asyncio
 async def test_commands_are_forwarded_without_the_envelope():
     risposta = {"mt": "R", "pl": {"Indexes": [1, 2]}}
-    transport, session, services = make_transport(
-        {"centralina_caldaia_nobis_comando": [{"ok": True, "risposta": json.dumps(risposta)}]}
+    _transport, session, services = make_transport(
+        {
+            "centralina_caldaia_nobis_comando": [
+                {"ok": True, "risposta": json.dumps(risposta)}
+            ]
+        }
     )
     assert await session.get_buffer_ids() == [1, 2]
     service, data = services.calls[0]
@@ -126,15 +153,19 @@ async def test_commands_are_forwarded_without_the_envelope():
 
 @pytest.mark.asyncio
 async def test_identity_is_handled_by_the_controller():
-    transport, session, services = make_transport({})
+    _transport, session, services = make_transport({})
     assert await session.identity() == {"pl": {}}
     assert services.calls == []
 
 
 @pytest.mark.asyncio
 async def test_a_failed_forward_is_a_connection_error():
-    transport, session, _ = make_transport(
-        {"centralina_caldaia_nobis_comando": [{"ok": False, "errore": "caldaia non collegata alla centralina"}]}
+    _transport, session, _ = make_transport(
+        {
+            "centralina_caldaia_nobis_comando": [
+                {"ok": False, "errore": "caldaia non collegata alla centralina"}
+            ]
+        }
     )
     with pytest.raises(AguaIOTConnectionError, match="non collegata"):
         await session.get_buffer_ids()
@@ -153,11 +184,17 @@ async def test_after_a_write_the_next_reading_waits_for_a_fresh_one(monkeypatch)
 
     transport, session, services = make_transport(
         {
-            "centralina_caldaia_nobis_comando": [{"ok": True, "risposta": '{"pl": {}}'}],
+            "centralina_caldaia_nobis_comando": [
+                {"ok": True, "risposta": '{"pl": {}}'}
+            ],
             "centralina_caldaia_nobis_registri": registri,
         }
     )
-    await session.exchange(transport._make_enveloped_command({"Cmd": "RequestWriting", "Items": [8], "Values": [0]}))
+    await session.exchange(
+        transport._make_enveloped_command(
+            {"Cmd": "RequestWriting", "Items": [8], "Values": [0]}
+        )
+    )
     await transport._fetch_device_information_session(session)
     names = [c[0] for c in services.calls]
     # one reading right after the write, then readings until the counter moves past it
