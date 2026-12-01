@@ -34,6 +34,8 @@ concurrency:
 env:
   UPSTREAM: vincentwolsink/home_assistant_micronova_agua_iot
   GH_TOKEN: ${{ github.token }}
+  # gh sceglie il remote «upstream» se c'è: segnalazioni e rami vanno sempre nel fork
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   watch:
