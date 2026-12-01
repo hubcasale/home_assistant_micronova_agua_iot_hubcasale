@@ -149,7 +149,7 @@
         },
         "label": {
           "name": "Etichetta",
-          "description": "Nome del file salvato aguaiot_probe_<etichetta>.json nella cartella di configurazione di Home Assistant."
+          "description": "Nome del file salvato aguaiot_probe_ETICHETTA.json (ETICHETTA è questo nome) nella cartella di configurazione di Home Assistant."
         }
       }
     }

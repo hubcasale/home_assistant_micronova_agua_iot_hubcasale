@@ -27,13 +27,13 @@ from homeassistant.helpers.update_coordinator import (
 from homeassistant.util import dt
 
 from .aguaiot import AguaIOTError
-from .clock import clock_values
 from .chrono import (
     CHRONO_DAYS,
     CHRONO_PROGRAMS,
     CHRONO_WEEK_ENABLE_KEY,
     build_program_items,
 )
+from .clock import clock_values
 from .const import (
     AIR_VARIANTS,
     CLIMATE_CANALIZATIONS,
@@ -105,7 +105,8 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             # hydronic stoves without a power-level register (e.g. Polygon): the air thermostat cannot list
             # its fan modes and adding it fails on every start. The water thermostat only needs the object.
             _LOGGER.debug(
-                "Skipping the air thermostat of %s: no power register with a range", device.name
+                "Skipping the air thermostat of %s: no power register with a range",
+                device.name,
             )
 
         if any(
@@ -135,9 +136,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     platform.async_register_entity_service(
         "set_chrono_program",
         {
-            vol.Required("program"): vol.All(
-                vol.Coerce(int), vol.In(CHRONO_PROGRAMS)
-            ),
+            vol.Required("program"): vol.All(vol.Coerce(int), vol.In(CHRONO_PROGRAMS)),
             vol.Optional("start"): cv.time,
             vol.Optional("stop"): cv.time,
             vol.Optional("days"): vol.All(cv.ensure_list, [vol.In(CHRONO_DAYS)]),

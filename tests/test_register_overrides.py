@@ -65,7 +65,9 @@ class TestSeasonRegister:
         season = result["season_get"]
         assert season["offset"] == 33130
         assert season["mask"] == 255
-        assert {(e["lang"], e["value"]): e["description"] for e in season["enc_val"]} == {
+        assert {
+            (e["lang"], e["value"]): e["description"] for e in season["enc_val"]
+        } == {
             ("ENG", 1): "summer",
             ("ENG", 0): "winter",
             ("ITA", 1): "summer",
@@ -90,7 +92,10 @@ class TestSeasonRegister:
 
         assert result["season_set"]["reg_type"] == "SET"
         assert result["season_set"]["offset"] == result["season_get"]["offset"]
-        assert (result["season_set"]["set_min"], result["season_set"]["set_max"]) == (0, 1)
+        assert (result["season_set"]["set_min"], result["season_set"]["set_max"]) == (
+            0,
+            1,
+        )
 
 
 class TestAlarmResetRegister:
@@ -100,12 +105,21 @@ class TestAlarmResetRegister:
         assert result["allarm_reset_set"]["reg_type"] == "SET"
         assert result["allarm_reset_set"]["offset"] == 8
         assert result["allarm_reset_enable"]["reg_type"] == "ENABLE"
-        assert [e["value"] for e in result["allarm_reset_enable"]["enable_val"]] == [10, 11]
+        assert [e["value"] for e in result["allarm_reset_enable"]["enable_val"]] == [
+            10,
+            11,
+        ]
 
     def test_reset_is_enabled_only_in_alarm_states(self, devices_from_fixtures):
         device = devices_from_fixtures["go_heat"]
         device._Device__register_map_dict = apply_register_overrides(NOBIS_MAP_ID, {})
-        for state, enabled in ((11, True), (10, True), (0, False), (5, False), (7, False)):
+        for state, enabled in (
+            (11, True),
+            (10, True),
+            (0, False),
+            (5, False),
+            (7, False),
+        ):
             device.apply_raw_data({8: state})
             assert device.get_register_enabled("allarm_reset_set") is enabled
             assert device.get_register_value("allarm_reset_set") == state

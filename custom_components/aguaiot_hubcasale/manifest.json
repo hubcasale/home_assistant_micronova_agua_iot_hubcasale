@@ -1,12 +1,12 @@
 {
   "domain": "aguaiot_hubcasale",
   "name": "Micronova Agua IOT (hubcasale)",
+  "after_dependencies": [
+    "mqtt"
+  ],
   "codeowners": [
     "@hubcasale",
     "@vincentwolsink"
-  ],
-  "after_dependencies": [
-    "mqtt"
   ],
   "config_flow": true,
   "dependencies": [

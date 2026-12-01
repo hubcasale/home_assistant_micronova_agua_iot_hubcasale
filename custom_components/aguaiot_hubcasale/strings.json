@@ -88,7 +88,7 @@
         },
         "label": {
           "name": "Label",
-          "description": "Name used for the saved file aguaiot_probe_<label>.json in the Home Assistant config folder."
+          "description": "Name used for the saved file aguaiot_probe_LABEL.json (LABEL is this name) in the Home Assistant config folder."
         }
       }
     }

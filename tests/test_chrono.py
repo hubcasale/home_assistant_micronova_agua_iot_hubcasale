@@ -11,7 +11,11 @@ import pytest
 from tests.helpers import build_device_from_fixture
 
 _CHRONO_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "custom_components", "aguaiot_hubcasale", "chrono.py"
+    os.path.dirname(__file__),
+    "..",
+    "custom_components",
+    "aguaiot_hubcasale",
+    "chrono.py",
 )
 _spec = importlib.util.spec_from_file_location("aguaiot_chrono", _CHRONO_PATH)
 chrono = importlib.util.module_from_spec(_spec)
@@ -53,7 +57,7 @@ class TestTimeConversion:
         assert chrono.time_to_raw(time(23, 59)) == 143
 
     def test_round_trip(self):
-        for raw in range(0, 144):
+        for raw in range(144):
             assert chrono.time_to_raw(chrono.raw_to_time(raw)) == raw
 
 
@@ -109,7 +113,9 @@ class TestPolygonRegisters:
     def test_unset_times_read_as_none(self, polygon):
         device, _ = polygon
         assert device.get_register_value("chrono_p1_start_set") == 144
-        assert chrono.raw_to_time(device.get_register_value("chrono_p1_start_set")) is None
+        assert (
+            chrono.raw_to_time(device.get_register_value("chrono_p1_start_set")) is None
+        )
 
     def test_enable_flags_follow_the_device(self, polygon):
         device, _ = polygon
@@ -129,7 +135,10 @@ class TestPolygonRegisters:
         device, _ = polygon
         assert device.get_register_value("temp_h2o_boiler2_get") == 64.0
         assert device.get_register_value("temp_h2o_boiler_set") == 45
-        assert device.get_register_value_description("vie_3_get", language="ENG") == "RISC."
+        assert (
+            device.get_register_value_description("vie_3_get", language="ENG")
+            == "RISC."
+        )
 
 
 class TestWritingPrograms:
@@ -183,11 +192,16 @@ class TestTranslations:
         )
         with open(os.path.join(base, "const.py")) as f:
             const_src = f.read()
-        en = json.load(open(os.path.join(base, "translations", "en.json")))["entity"]
-        it = json.load(open(os.path.join(base, "translations", "it.json")))["entity"]
+        with open(os.path.join(base, "translations", "en.json")) as f:
+            en = json.load(f)["entity"]
+        with open(os.path.join(base, "translations", "it.json")) as f:
+            it = json.load(f)["entity"]
         assert set(en) == set(it)
         for platform in en:
             assert set(en[platform]) == set(it[platform]), platform
         # the slug rule used by translation_key() in const.py
-        assert "re.sub(r\"[^a-z0-9]+\", \"_\"" in const_src
-        assert re.sub(r"[^a-z0-9]+", "_", "Three-way Valve".lower()).strip("_") in en["sensor"]
+        assert 're.sub(r"[^a-z0-9]+", "_"' in const_src
+        assert (
+            re.sub(r"[^a-z0-9]+", "_", "Three-way Valve".lower()).strip("_")
+            in en["sensor"]
+        )

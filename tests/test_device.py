@@ -718,7 +718,9 @@ class TestFindVariantRegister:
             ["water", "water_boiler", "water_puffer"], "temp_{}_set"
         ) == ("temp_water_puffer_set", True)
 
-    def test_falls_back_to_the_first_enabled_register_when_all_read_zero(self, aguaiot_mock):
+    def test_falls_back_to_the_first_enabled_register_when_all_read_zero(
+        self, aguaiot_mock
+    ):
         dev = self._device(
             aguaiot_mock,
             {"temp_water_set": self._reg("temp_water_set", 0, 1)},
@@ -730,8 +732,13 @@ class TestFindVariantRegister:
         assert dev.get_register_value_max(key) == 75
 
     def test_none_when_no_variant_exists(self, aguaiot_mock):
-        dev = self._device(aguaiot_mock, {"temp_water_set": self._reg("temp_water_set", 65, 1)})
-        assert dev.find_variant_register(["h2o", "h2o_mandata"], "temp_{}_set") == (None, False)
+        dev = self._device(
+            aguaiot_mock, {"temp_water_set": self._reg("temp_water_set", 65, 1)}
+        )
+        assert dev.find_variant_register(["h2o", "h2o_mandata"], "temp_{}_set") == (
+            None,
+            False,
+        )
 
 
 class TestHasRegisterRange:
@@ -755,11 +762,16 @@ class TestHasRegisterRange:
         return reg
 
     def test_true_with_minimum_and_maximum(self, aguaiot_mock):
-        dev = self._device(aguaiot_mock, {"power_set": self._reg("power_set", 1, set_min=1, set_max=5)})
+        dev = self._device(
+            aguaiot_mock, {"power_set": self._reg("power_set", 1, set_min=1, set_max=5)}
+        )
         assert dev.has_register_range("power_set") is True
 
     def test_false_when_the_maximum_is_missing(self, aguaiot_mock):
-        dev = self._device(aguaiot_mock, {"power_set": self._reg("power_set", 1, set_min=1, set_max=None)})
+        dev = self._device(
+            aguaiot_mock,
+            {"power_set": self._reg("power_set", 1, set_min=1, set_max=None)},
+        )
         assert dev.has_register_range("power_set") is False
 
     def test_false_when_the_register_does_not_exist(self, aguaiot_mock):

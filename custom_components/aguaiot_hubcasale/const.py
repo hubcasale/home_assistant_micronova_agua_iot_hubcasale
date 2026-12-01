@@ -3,8 +3,6 @@
 import re
 from dataclasses import dataclass
 
-from .chrono import CHRONO_DAYS, CHRONO_PROGRAMS
-
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntityDescription,
@@ -36,6 +34,8 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
+
+from .chrono import CHRONO_DAYS, CHRONO_PROGRAMS
 
 
 @dataclass

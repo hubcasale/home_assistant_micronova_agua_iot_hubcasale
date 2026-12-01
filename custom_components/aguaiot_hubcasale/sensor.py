@@ -7,10 +7,10 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.util import dt as dt_util
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
 )
+from homeassistant.util import dt as dt_util
 
 from .clock import clock_offset_minutes, has_clock, read_device_clock
 from .const import DOMAIN, SENSORS, translation_key
