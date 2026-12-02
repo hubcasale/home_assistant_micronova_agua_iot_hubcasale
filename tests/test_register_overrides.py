@@ -75,7 +75,11 @@ class TestSeasonRegister:
         }
 
     def test_override_offsets_lists_the_extra_offsets(self):
-        assert overrides_module.override_offsets(NOBIS_MAP_ID.lower()) == [8, 33130]
+        assert overrides_module.override_offsets(NOBIS_MAP_ID.lower()) == [
+            8,
+            33130,
+            33154,
+        ]
         assert overrides_module.override_offsets("unknown") == []
 
     def test_season_value_description(self, devices_from_fixtures):
@@ -123,3 +127,20 @@ class TestAlarmResetRegister:
             device.apply_raw_data({8: state})
             assert device.get_register_enabled("allarm_reset_set") is enabled
             assert device.get_register_value("allarm_reset_set") == state
+
+
+class TestRestartDeltaRegister:
+    def test_adds_read_only_restart_delta_for_nobis_map(self):
+        result = apply_register_overrides(NOBIS_MAP_ID, {})
+
+        delta = result["puffer_restart_delta_get"]
+        assert delta["offset"] == 33154
+        assert delta["reg_type"] == "GET"
+        assert not any(
+            r["offset"] == 33154 and r["reg_type"] == "SET" for r in result.values()
+        )
+
+    def test_restart_delta_is_not_added_to_other_maps(self):
+        assert "puffer_restart_delta_get" not in apply_register_overrides(
+            BRONPI_MAP_ID, {}
+        )

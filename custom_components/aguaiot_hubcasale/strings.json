@@ -253,6 +253,9 @@
       "three_way_valve": {
         "name": "Three-way Valve"
       },
+      "puffer_restart_delta": {
+        "name": "Puffer Restart Delta"
+      },
       "season": {
         "name": "Season",
         "state": {
