@@ -84,16 +84,34 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
                 {"value": 0, "lang": "ITA", "description": "winter"},
             ],
         },
-        # Restart delta of the puffer ("Delta riaccensione"): with a puffer
-        # scheme the stove leaves ECO STOP when the puffer drops this many
-        # degrees below the puffer setpoint. EEPROM byte 33154: in the full
-        # EEPROM read before and after the installer set it from 20 to 10 on
-        # the display it was the only byte that changed besides the setpoints,
-        # and the same menu shows it as not editable. Read only on purpose.
+        # Restart delta of the technical water storage (installer parameter
+        # PRT 87 "Delta acc. h2o tecnica"): with scheme 03 the stove leaves
+        # ECO STOP when the top puffer probe (PUF.H) drops this many degrees
+        # below the puffer setpoint. The installer parameters PRT 79..88 are
+        # EEPROM bytes 32908 + 2 * (n - 79), checked against the display (PRT
+        # 82..88 = 65, 10, 5, 60, 5, 10, 45) and against changes made on it
+        # (PRT 87 10 -> 15, PRT 88 45 -> 40). Byte 33154, read here before, is
+        # the Comfort Clima restart delta, which scheme 03 ignores. Read only.
         "puffer_restart_delta_get": {
             "reg_key": "puffer_restart_delta_get",
             "reg_type": "GET",
-            "offset": 33154,
+            "offset": 32924,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 0,
+            "set_max": 255,
+        },
+        # Low threshold of the technical water storage (installer parameter
+        # PRT 88 "Pedesoglia h2o tecnica"): with scheme 03 the stove also
+        # leaves ECO STOP when the bottom puffer probe (PUF.L) drops to this
+        # temperature, whatever the setpoint. EEPROM byte 32926. Read only.
+        "puffer_low_threshold_get": {
+            "reg_key": "puffer_low_threshold_get",
+            "reg_type": "GET",
+            "offset": 32926,
             "mask": 255,
             "formula": "#",
             "formula_inverse": "#",

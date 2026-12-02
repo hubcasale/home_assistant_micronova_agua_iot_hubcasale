@@ -256,6 +256,9 @@
       "puffer_restart_delta": {
         "name": "Puffer Restart Delta"
       },
+      "puffer_low_threshold": {
+        "name": "Puffer Low Threshold"
+      },
       "season": {
         "name": "Season",
         "state": {
