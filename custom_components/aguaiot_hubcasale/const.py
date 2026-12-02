@@ -691,6 +691,15 @@ SENSORS = (
         raw_value=True,
     ),
     AguaIOTSensorEntityDescription(
+        key="puffer_low_threshold_get",
+        name="Puffer Low Threshold",
+        icon="mdi:thermometer-low",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=None,
+        device_class=None,
+        raw_value=True,
+    ),
+    AguaIOTSensorEntityDescription(
         key="season_get",
         name="Season",
         icon="mdi:sun-snowflake-variant",

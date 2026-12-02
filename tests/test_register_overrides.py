@@ -77,8 +77,9 @@ class TestSeasonRegister:
     def test_override_offsets_lists_the_extra_offsets(self):
         assert overrides_module.override_offsets(NOBIS_MAP_ID.lower()) == [
             8,
+            32924,
+            32926,
             33130,
-            33154,
         ]
         assert overrides_module.override_offsets("unknown") == []
 
@@ -134,13 +135,17 @@ class TestRestartDeltaRegister:
         result = apply_register_overrides(NOBIS_MAP_ID, {})
 
         delta = result["puffer_restart_delta_get"]
-        assert delta["offset"] == 33154
+        assert delta["offset"] == 32924
         assert delta["reg_type"] == "GET"
+        low = result["puffer_low_threshold_get"]
+        assert low["offset"] == 32926
+        assert low["reg_type"] == "GET"
         assert not any(
-            r["offset"] == 33154 and r["reg_type"] == "SET" for r in result.values()
+            r["offset"] in (32924, 32926) and r["reg_type"] == "SET"
+            for r in result.values()
         )
 
     def test_restart_delta_is_not_added_to_other_maps(self):
-        assert "puffer_restart_delta_get" not in apply_register_overrides(
-            BRONPI_MAP_ID, {}
-        )
+        other = apply_register_overrides(BRONPI_MAP_ID, {})
+        assert "puffer_restart_delta_get" not in other
+        assert "puffer_low_threshold_get" not in other
