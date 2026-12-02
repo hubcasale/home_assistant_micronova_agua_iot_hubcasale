@@ -263,14 +263,45 @@ class AguaIOTClimateDevice(CoordinatorEntity, ClimateEntity):
         The register values are not available until the device has been read
         successfully, so this is looked up on every access instead of once
         during initialization.
+
+        A variant reporting a value is preferred, because stoves may have an
+        unused variant that reads 0. A register whose value is unread or 0 is
+        still the right one when no variant reports a value, so a second pass
+        over all variants accepts any enabled register. Otherwise a setpoint
+        that reads 0 could not be changed, and a measured 0 would be unknown.
         """
-        for variant in variants:
-            key = self._device.find_register(
-                f"temp_{variant}_{suffix}", enabled=True, has_value=True
-            )
-            if key:
-                return key
+        for has_value in (True, False):
+            for variant in variants:
+                key = self._device.find_register(
+                    f"temp_{variant}_{suffix}", enabled=True, has_value=has_value
+                )
+                if key:
+                    return key
         return None
+
+    def _target_temperature(self, key):
+        """Return the setpoint of a register, or None if there is none."""
+        if key:
+            return self._device.get_register_value(key)
+        return None
+
+    def _temperature_step(self, key):
+        """Return the setpoint step of a register."""
+        if key:
+            return self._device.get_register(key).get("step", 1)
+        return 1
+
+    async def _set_temperature(self, key, temperature):
+        """Write a setpoint, failing cleanly when there is no register."""
+        if not key:
+            raise HomeAssistantError(
+                "Failed to set temperature: no setpoint register available"
+            )
+        try:
+            await self._device.set_register_value(key, temperature)
+            await self.coordinator.async_request_refresh()
+        except (ValueError, AguaIOTError) as err:
+            raise HomeAssistantError(f"Failed to set temperature: {err}") from err
 
     def _min_temperature(self, key):
         """Return the minimum temperature of a register."""
@@ -490,8 +521,7 @@ class AguaIOTAirDevice(AguaIOTClimateDevice):
     @property
     def native_target_temperature(self):
         """Return the temperature we try to reach."""
-        if self.native_current_temperature:
-            return self._device.get_register_value(self._temperature_set_key)
+        return self._target_temperature(self._temperature_set_key)
 
     async def async_set_temperature(self, **kwargs):
         """Set new target temperature."""
@@ -499,18 +529,12 @@ class AguaIOTAirDevice(AguaIOTClimateDevice):
         if temperature is None:
             return
 
-        try:
-            await self._device.set_register_value(
-                self._temperature_set_key, temperature
-            )
-            await self.coordinator.async_request_refresh()
-        except (ValueError, AguaIOTError) as err:
-            raise HomeAssistantError(f"Failed to set temperature: {err}") from err
+        await self._set_temperature(self._temperature_set_key, temperature)
 
     @property
     def target_temperature_step(self):
         """Return the supported step of target temperature."""
-        return self._device.get_register(self._temperature_set_key).get("step", 1)
+        return self._temperature_step(self._temperature_set_key)
 
     async def sync_clock(self):
         try:
@@ -536,31 +560,15 @@ class AguaIOTWaterDevice(AguaIOTClimateDevice):
         self._device = device
         self._parent = parent
 
-        # Le chiavi dei registri si risolvono quando servono (e si memorizzano appena un registro ha un valore):
-        # leggerle una sola volta all'avvio le lasciava vuote se la caldaia era spenta o il cloud non rispondeva,
-        # e allora min_temp/max_temp tornavano None e climate.set_temperature falliva.
-        self._temperature_get_key_cache = None
-        self._temperature_set_key_cache = None
-
-    def _resolve_water_key(self, kind):
-        """Registro 'temp_<variante>_<kind>': quello con un valore (memorizzato), altrimenti il primo abilitato."""
-        cached = getattr(self, f"_temperature_{kind}_key_cache")
-        if cached:
-            return cached
-        key, has_value = self._device.find_variant_register(
-            WATER_VARIANTS, f"temp_{{}}_{kind}"
-        )
-        if has_value:
-            setattr(self, f"_temperature_{kind}_key_cache", key)
-        return key
-
     @property
     def _temperature_get_key(self):
-        return self._resolve_water_key("get")
+        """Return the register key holding the measured temperature."""
+        return self._temperature_register_key(WATER_VARIANTS, "get")
 
     @property
     def _temperature_set_key(self):
-        return self._resolve_water_key("set")
+        """Return the register key holding the target temperature."""
+        return self._temperature_register_key(WATER_VARIANTS, "set")
 
     @property
     def unique_id(self):
@@ -648,9 +656,7 @@ class AguaIOTWaterDevice(AguaIOTClimateDevice):
     @property
     def native_target_temperature(self):
         """Return the temperature we try to reach."""
-        key = self._temperature_set_key
-        if key:
-            return self._device.get_register_value(key) or None
+        return self._target_temperature(self._temperature_set_key)
 
     async def async_set_temperature(self, **kwargs):
         """Set new target temperature."""
@@ -658,21 +664,12 @@ class AguaIOTWaterDevice(AguaIOTClimateDevice):
         if temperature is None:
             return
 
-        key = self._temperature_set_key
-        if not key:
-            _LOGGER.error("Failed to set temperature: no water setpoint register found")
-            return
-        try:
-            await self._device.set_register_value(key, temperature)
-            await self.coordinator.async_request_refresh()
-        except (ValueError, AguaIOTError) as err:
-            raise HomeAssistantError(f"Failed to set temperature: {err}") from err
+        await self._set_temperature(self._temperature_set_key, temperature)
 
     @property
     def target_temperature_step(self):
         """Return the supported step of target temperature."""
-        key = self._temperature_set_key
-        return self._device.get_register(key).get("step", 1) if key else 1
+        return self._temperature_step(self._temperature_set_key)
 
 
 class AguaIOTCanalizationDevice(AguaIOTClimateDevice):
@@ -808,8 +805,7 @@ class AguaIOTCanalizationDevice(AguaIOTClimateDevice):
     @property
     def native_target_temperature(self):
         """Return the temperature we try to reach."""
-        if self._temp_set_register and self.native_current_temperature:
-            return self._device.get_register_value(self._temp_set_register)
+        return self._target_temperature(self._temp_set_register)
 
     @property
     def native_current_temperature(self):
