@@ -249,6 +249,9 @@
       "three_way_valve": {
         "name": "Valvola a tre vie"
       },
+      "puffer_restart_delta": {
+        "name": "Delta riaccensione puffer"
+      },
       "season": {
         "name": "Stagione",
         "state": {

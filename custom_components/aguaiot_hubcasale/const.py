@@ -675,6 +675,15 @@ SENSORS = (
         device_class=SensorDeviceClass.ENUM,
     ),
     AguaIOTSensorEntityDescription(
+        key="puffer_restart_delta_get",
+        name="Puffer Restart Delta",
+        icon="mdi:thermometer-chevron-down",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=None,
+        device_class=None,
+        raw_value=True,
+    ),
+    AguaIOTSensorEntityDescription(
         key="season_get",
         name="Season",
         icon="mdi:sun-snowflake-variant",

@@ -84,6 +84,24 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
                 {"value": 0, "lang": "ITA", "description": "winter"},
             ],
         },
+        # Restart delta of the puffer ("Delta riaccensione"): with a puffer
+        # scheme the stove leaves ECO STOP when the puffer drops this many
+        # degrees below the puffer setpoint. EEPROM byte 33154: in the full
+        # EEPROM read before and after the installer set it from 20 to 10 on
+        # the display it was the only byte that changed besides the setpoints,
+        # and the same menu shows it as not editable. Read only on purpose.
+        "puffer_restart_delta_get": {
+            "reg_key": "puffer_restart_delta_get",
+            "reg_type": "GET",
+            "offset": 33154,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 0,
+            "set_max": 255,
+        },
         # Alarm reset (the "Reset Alarm" button). The Nobis map has no reset
         # register. On other Micronova maps (for example Jolly Mec) the reset is
         # a write of 0 to the offset of the stove state, enabled only while the
