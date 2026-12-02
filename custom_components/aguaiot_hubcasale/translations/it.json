@@ -361,6 +361,15 @@
       },
       "chrono_p4_boiler_setpoint": {
         "name": "Crono P4 setpoint boiler"
+      },
+      "dhw_restart_delta": {
+        "name": "Delta acqua sanitaria"
+      },
+      "puffer_restart_delta": {
+        "name": "Delta riaccensione puffer"
+      },
+      "puffer_low_threshold": {
+        "name": "Pedesoglia puffer"
       }
     },
     "switch": {

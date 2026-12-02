@@ -91,7 +91,8 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
         # EEPROM bytes 32908 + 2 * (n - 79), checked against the display (PRT
         # 82..88 = 65, 10, 5, 60, 5, 10, 45) and against changes made on it
         # (PRT 87 10 -> 15, PRT 88 45 -> 40). Byte 33154, read here before, is
-        # the Comfort Clima restart delta, which scheme 03 ignores. Read only.
+        # the Comfort Clima restart delta, which scheme 03 ignores. The writable
+        # twin is puffer_restart_delta_set below.
         "puffer_restart_delta_get": {
             "reg_key": "puffer_restart_delta_get",
             "reg_type": "GET",
@@ -107,7 +108,8 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
         # Low threshold of the technical water storage (installer parameter
         # PRT 88 "Pedesoglia h2o tecnica"): with scheme 03 the stove also
         # leaves ECO STOP when the bottom puffer probe (PUF.L) drops to this
-        # temperature, whatever the setpoint. EEPROM byte 32926. Read only.
+        # temperature, whatever the setpoint. EEPROM byte 32926 (writable twin:
+        # puffer_low_threshold_set below).
         "puffer_low_threshold_get": {
             "reg_key": "puffer_low_threshold_get",
             "reg_type": "GET",
@@ -119,6 +121,49 @@ REGISTER_OVERRIDES: dict[str, dict[str, dict[str, Any]]] = {
             "is_word": False,
             "set_min": 0,
             "set_max": 255,
+        },
+        # The same three installer parameters as writable numbers, for the
+        # Home Hubcasale preferences: PRT 86 «Delta acc. h2o sani» (restart
+        # when S. BOILER drops this much below the boiler setpoint), PRT 87 and
+        # PRT 88 above. The limits are the ones of these numbers, not of the
+        # display (a value the display refuses is silently ignored by the
+        # stove, as 25 for the Comfort delta). Every write is an EEPROM write
+        # and goes through the daily EEPROM write budget.
+        "dhw_restart_delta_set": {
+            "reg_key": "dhw_restart_delta_set",
+            "reg_type": "SET",
+            "offset": 32922,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 2,
+            "set_max": 15,
+        },
+        "puffer_restart_delta_set": {
+            "reg_key": "puffer_restart_delta_set",
+            "reg_type": "SET",
+            "offset": 32924,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 5,
+            "set_max": 20,
+        },
+        "puffer_low_threshold_set": {
+            "reg_key": "puffer_low_threshold_set",
+            "reg_type": "SET",
+            "offset": 32926,
+            "mask": 255,
+            "formula": "#",
+            "formula_inverse": "#",
+            "is_hex": False,
+            "is_word": False,
+            "set_min": 30,
+            "set_max": 55,
         },
         # Alarm reset (the "Reset Alarm" button). The Nobis map has no reset
         # register. On other Micronova maps (for example Jolly Mec) the reset is
