@@ -77,6 +77,7 @@ class TestSeasonRegister:
     def test_override_offsets_lists_the_extra_offsets(self):
         assert overrides_module.override_offsets(NOBIS_MAP_ID.lower()) == [
             8,
+            32922,
             32924,
             32926,
             33130,
@@ -140,10 +141,44 @@ class TestRestartDeltaRegister:
         low = result["puffer_low_threshold_get"]
         assert low["offset"] == 32926
         assert low["reg_type"] == "GET"
-        assert not any(
-            r["offset"] in (32924, 32926) and r["reg_type"] == "SET"
-            for r in result.values()
-        )
+        # the writable twins are separate SET registers on the same offsets
+        assert result["puffer_restart_delta_set"]["offset"] == 32924
+        assert result["puffer_low_threshold_set"]["offset"] == 32926
+
+    def test_installer_parameters_are_writable_numbers(self):
+        result = apply_register_overrides(NOBIS_MAP_ID, {})
+
+        for key, offset, low, high in (
+            ("dhw_restart_delta_set", 32922, 2, 15),
+            ("puffer_restart_delta_set", 32924, 5, 20),
+            ("puffer_low_threshold_set", 32926, 30, 55),
+        ):
+            register = result[key]
+            assert register["reg_type"] == "SET"
+            assert register["offset"] == offset
+            assert (register["set_min"], register["set_max"]) == (low, high)
+
+    def test_installer_numbers_have_descriptions_and_translations(self):
+        import json
+        from pathlib import Path
+
+        from custom_components.aguaiot_hubcasale.const import NUMBERS
+
+        keys = {n.key for n in NUMBERS}
+        assert {
+            "dhw_restart_delta_set",
+            "puffer_restart_delta_set",
+            "puffer_low_threshold_set",
+        } <= keys
+        base = Path(__file__).parent.parent / "custom_components/aguaiot_hubcasale"
+        for name in ("strings.json", "translations/en.json", "translations/it.json"):
+            numbers = json.loads((base / name).read_text())["entity"]["number"]
+            for slug in (
+                "dhw_restart_delta",
+                "puffer_restart_delta",
+                "puffer_low_threshold",
+            ):
+                assert slug in numbers
 
     def test_restart_delta_is_not_added_to_other_maps(self):
         other = apply_register_overrides(BRONPI_MAP_ID, {})

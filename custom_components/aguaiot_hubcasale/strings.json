@@ -365,6 +365,15 @@
       },
       "chrono_p4_boiler_setpoint": {
         "name": "Chrono P4 Boiler Setpoint"
+      },
+      "dhw_restart_delta": {
+        "name": "DHW Restart Delta"
+      },
+      "puffer_restart_delta": {
+        "name": "Puffer Restart Delta"
+      },
+      "puffer_low_threshold": {
+        "name": "Puffer Low Threshold"
       }
     },
     "switch": {

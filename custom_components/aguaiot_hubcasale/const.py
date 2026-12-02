@@ -14,6 +14,7 @@ from homeassistant.components.climate import (
 from homeassistant.components.number import (
     NumberDeviceClass,
     NumberEntityDescription,
+    NumberMode,
 )
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import (
@@ -844,6 +845,33 @@ NUMBERS = (
         name="Combustion Quality",
         icon="mdi:fire-circle",
         native_step=1,
+    ),
+    AguaIOTNumberEntityDescription(
+        key="dhw_restart_delta_set",
+        name="DHW Restart Delta",
+        icon="mdi:water-thermometer-outline",
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.CONFIG,
+        mode=NumberMode.BOX,
+    ),
+    AguaIOTNumberEntityDescription(
+        key="puffer_restart_delta_set",
+        name="Puffer Restart Delta",
+        icon="mdi:thermometer-chevron-down",
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.CONFIG,
+        mode=NumberMode.BOX,
+    ),
+    AguaIOTNumberEntityDescription(
+        key="puffer_low_threshold_set",
+        name="Puffer Low Threshold",
+        icon="mdi:thermometer-low",
+        native_step=1,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.CONFIG,
+        mode=NumberMode.BOX,
     ),
     AguaIOTNumberEntityDescription(
         key="temp_h2o_boiler_set",
