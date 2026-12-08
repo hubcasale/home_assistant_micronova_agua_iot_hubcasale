@@ -163,7 +163,7 @@
         "name": "Alarm"
       },
       "real_power": {
-        "name": "Real Power"
+        "name": "Power Level"
       },
       "real_pellet_power": {
         "name": "Real Pellet Power"
