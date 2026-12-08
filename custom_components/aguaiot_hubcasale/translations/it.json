@@ -163,7 +163,7 @@
         "name": "Allarme"
       },
       "real_power": {
-        "name": "Potenza reale"
+        "name": "Livello di potenza"
       },
       "real_pellet_power": {
         "name": "Potenza pellet reale"
