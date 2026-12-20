@@ -276,12 +276,12 @@
       },
       "eeprom_writes_today": {
         "name": "Scritture EEPROM (oggi)"
+      },
+      "ignitions": {
+        "name": "Accensioni"
       }
     },
     "binary_sensor": {
-      "pellets_depleted": {
-        "name": "Pellet esaurito"
-      },
       "wood_reserve": {
         "name": "Riserva legna"
       },
@@ -305,6 +305,39 @@
       },
       "pellet_hopper_open": {
         "name": "Serbatoio pellet aperto"
+      },
+      "pellet_level_low": {
+        "name": "Pellet in riserva"
+      },
+      "pellet_hopper_empty": {
+        "name": "Serbatoio pellet vuoto"
+      },
+      "door_open": {
+        "name": "Porta aperta"
+      },
+      "pressure_sensor_fault": {
+        "name": "Guasto sensore di pressione"
+      },
+      "thermocouple_j_fault": {
+        "name": "Guasto termocoppia J"
+      },
+      "thermocouple_k_fault": {
+        "name": "Guasto termocoppia K"
+      },
+      "boiler_fault": {
+        "name": "Guasto boiler"
+      },
+      "puffer_fault": {
+        "name": "Guasto puffer"
+      },
+      "water_fault": {
+        "name": "Guasto acqua"
+      },
+      "pump_fault": {
+        "name": "Guasto pompa"
+      },
+      "brazier_cleaning": {
+        "name": "Pulizia braciere"
       }
     },
     "number": {

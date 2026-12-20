@@ -276,12 +276,12 @@
       },
       "eeprom_writes_today": {
         "name": "EEPROM Writes (today)"
+      },
+      "ignitions": {
+        "name": "Ignitions"
       }
     },
     "binary_sensor": {
-      "pellets_depleted": {
-        "name": "Pellets Depleted"
-      },
       "wood_reserve": {
         "name": "Wood Reserve"
       },
@@ -305,6 +305,39 @@
       },
       "pellet_hopper_open": {
         "name": "Pellet Hopper Open"
+      },
+      "pellet_level_low": {
+        "name": "Pellet Level Low"
+      },
+      "pellet_hopper_empty": {
+        "name": "Pellet Hopper Empty"
+      },
+      "door_open": {
+        "name": "Door Open"
+      },
+      "pressure_sensor_fault": {
+        "name": "Pressure Sensor Fault"
+      },
+      "thermocouple_j_fault": {
+        "name": "Thermocouple J Fault"
+      },
+      "thermocouple_k_fault": {
+        "name": "Thermocouple K Fault"
+      },
+      "boiler_fault": {
+        "name": "Boiler Fault"
+      },
+      "puffer_fault": {
+        "name": "Puffer Fault"
+      },
+      "water_fault": {
+        "name": "Water Fault"
+      },
+      "pump_fault": {
+        "name": "Pump Fault"
+      },
+      "brazier_cleaning": {
+        "name": "Brazier Cleaning"
       }
     },
     "number": {
