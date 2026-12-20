@@ -49,6 +49,7 @@
     "climate.app-o-bien_canalization_2_set": "Canalization 2",
     "climate.app-o-bien_vent_main_set": "Vent main",
     "number.app-o-bien_power_set": "power",
+    "sensor.app-o-bien_accensioni_get": "ignitions",
     "sensor.app-o-bien_alarms_get": "alarm",
     "sensor.app-o-bien_clock": "clock",
     "sensor.app-o-bien_clock_offset": "clock_offset",
@@ -462,8 +463,12 @@
     "switch.mcz_eco_stop_set": "eco_stop"
   },
   "nobis_a11": {
+    "binary_sensor.nobis_a11_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_a11_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_a11_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_a11_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_a11_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_a11_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_a11_sync_clock": "sync_clock",
     "climate.nobis_a11": null,
     "climate.nobis_a11_vent_front_set": "Vent front",
@@ -513,8 +518,12 @@
     "switch.nobis_a11_fun_pwf_set": "powerful_mode"
   },
   "nobis_canalization": {
+    "binary_sensor.nobis_canalization_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_canalization_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_canalization_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_canalization_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_canalization_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_canalization_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_canalization_sync_clock": "sync_clock",
     "climate.nobis_canalization": null,
     "climate.nobis_canalization_canalization_dx_set": "Canalization dx",
@@ -566,8 +575,12 @@
     "switch.nobis_canalization_fun_pwf_set": "powerful_mode"
   },
   "nobis_canalization2": {
+    "binary_sensor.nobis_canalization2_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_canalization2_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_canalization2_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_canalization2_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_canalization2_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_canalization2_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_canalization2_sync_clock": "sync_clock",
     "climate.nobis_canalization2": null,
     "climate.nobis_canalization2_canalization_dx_set": "Canalization dx",
@@ -619,8 +632,12 @@
     "switch.nobis_canalization2_fun_pwf_set": "powerful_mode"
   },
   "nobis_fi": {
+    "binary_sensor.nobis_fi_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_fi_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_fi_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_fi_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_fi_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_fi_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_fi_sync_clock": "sync_clock",
     "climate.nobis_fi": null,
     "climate.nobis_fi_vent_front_set": "Vent front",
@@ -670,9 +687,13 @@
     "switch.nobis_fi_fun_pwf_set": "powerful_mode"
   },
   "nobis_hybrid": {
+    "binary_sensor.nobis_hybrid_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_hybrid_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_hybrid_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_hybrid_popup_pellet_open_get": "pellet_hopper_open",
     "binary_sensor.nobis_hybrid_popup_riserva_wood_get": "wood_reserve",
+    "binary_sensor.nobis_hybrid_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_hybrid_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_hybrid_sync_clock": "sync_clock",
     "climate.nobis_hybrid": null,
     "climate.nobis_hybrid_vent_front_set": "Vent front",
@@ -725,9 +746,17 @@
   },
   "nobis_polygon": {
     "binary_sensor.nobis_polygon_flussostat_group_get": "flow_switch",
+    "binary_sensor.nobis_polygon_popup_boiler_fault_get": "boiler_fault",
+    "binary_sensor.nobis_polygon_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_polygon_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_polygon_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_polygon_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_polygon_popup_pufferh_fault_get": "puffer_fault",
+    "binary_sensor.nobis_polygon_popup_pwmp_fault_get": "pump_fault",
     "binary_sensor.nobis_polygon_popup_riserva_wood_get": "wood_reserve",
+    "binary_sensor.nobis_polygon_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_polygon_popup_tck_get": "thermocouple_k_fault",
+    "binary_sensor.nobis_polygon_popup_water_fault_get": "water_fault",
     "button.nobis_polygon_sync_clock": "sync_clock",
     "climate.nobis_polygon_water": "water",
     "number.nobis_polygon_chrono_p1_t_boiler_set": "chrono_p1_boiler_setpoint",
@@ -786,8 +815,12 @@
     "switch.nobis_polygon_sleep_mode_set": "sleep_mode"
   },
   "nobis_turbo": {
+    "binary_sensor.nobis_turbo_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_turbo_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_turbo_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_turbo_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_turbo_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_turbo_popup_tck_get": "thermocouple_k_fault",
     "button.nobis_turbo_sync_clock": "sync_clock",
     "climate.nobis_turbo": null,
     "climate.nobis_turbo_vent_front_set": "Vent front",
@@ -837,9 +870,13 @@
     "switch.nobis_turbo_fun_pwf_set": "powerful_mode"
   },
   "nobis_vent_rear": {
+    "binary_sensor.nobis_vent_rear_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_vent_rear_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_vent_rear_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_vent_rear_popup_pellet_open_get": "pellet_hopper_open",
     "binary_sensor.nobis_vent_rear_popup_riserva_wood_get": "wood_reserve",
+    "binary_sensor.nobis_vent_rear_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_vent_rear_popup_tck_get": "thermocouple_k_fault",
     "binary_sensor.nobis_vent_rear_thermostat_contact_get": "external_thermostat",
     "button.nobis_vent_rear_sync_clock": "sync_clock",
     "climate.nobis_vent_rear": null,
@@ -894,8 +931,17 @@
     "switch.nobis_vent_rear_fun_pwf_set": "powerful_mode"
   },
   "nobis_water": {
+    "binary_sensor.nobis_water_popup_boiler_fault_get": "boiler_fault",
+    "binary_sensor.nobis_water_popup_brazier_clr_get": "brazier_cleaning",
+    "binary_sensor.nobis_water_popup_door_open_get": "door_open",
+    "binary_sensor.nobis_water_popup_pa_get": "pressure_sensor_fault",
     "binary_sensor.nobis_water_popup_pellet_empty_get": "pellet_empty",
     "binary_sensor.nobis_water_popup_pellet_open_get": "pellet_hopper_open",
+    "binary_sensor.nobis_water_popup_pufferh_fault_get": "puffer_fault",
+    "binary_sensor.nobis_water_popup_pwmp_fault_get": "pump_fault",
+    "binary_sensor.nobis_water_popup_tcj_get": "thermocouple_j_fault",
+    "binary_sensor.nobis_water_popup_tck_get": "thermocouple_k_fault",
+    "binary_sensor.nobis_water_popup_water_fault_get": "water_fault",
     "button.nobis_water_sync_clock": "sync_clock",
     "climate.nobis_water": null,
     "climate.nobis_water_vent_front2_set": "Vent front",
@@ -1047,7 +1093,8 @@
     "switch.piazza_vent_front_natural_mode_manual_set": "natural_mode"
   },
   "piazzetta_hybrid": {
-    "binary_sensor.piazzetta_hybrid_ris_pellet_ris_get": "pellets_depleted",
+    "binary_sensor.piazzetta_hybrid_ris_pellet_empty_get": "pellet_hopper_empty",
+    "binary_sensor.piazzetta_hybrid_ris_pellet_ris_get": "pellet_level_low",
     "binary_sensor.piazzetta_hybrid_thermostat_contact_get": "external_thermostat",
     "button.piazzetta_hybrid_sync_clock": "sync_clock",
     "climate.piazzetta_hybrid": null,
@@ -1102,7 +1149,8 @@
     "switch.piazzetta_hybrid_chrono_p4_day_wednesday_set": "chrono_p4_wednesday"
   },
   "piazzetta_multifire": {
-    "binary_sensor.piazzetta_multifire_ris_pellet_ris_get": "pellets_depleted",
+    "binary_sensor.piazzetta_multifire_ris_pellet_empty_get": "pellet_hopper_empty",
+    "binary_sensor.piazzetta_multifire_ris_pellet_ris_get": "pellet_level_low",
     "binary_sensor.piazzetta_multifire_thermostat_contact_get": "external_thermostat",
     "button.piazzetta_multifire_sync_clock": "sync_clock",
     "climate.piazzetta_multifire": null,
@@ -1153,7 +1201,8 @@
     "switch.piazzetta_multifire_natural_mode_manual_set": "natural_mode"
   },
   "piazzetta_multifire_sweetair": {
-    "binary_sensor.piazzetta_multifire_sweetair_ris_pellet_ris_get": "pellets_depleted",
+    "binary_sensor.piazzetta_multifire_sweetair_ris_pellet_empty_get": "pellet_hopper_empty",
+    "binary_sensor.piazzetta_multifire_sweetair_ris_pellet_ris_get": "pellet_level_low",
     "binary_sensor.piazzetta_multifire_sweetair_thermostat_contact_get": "external_thermostat",
     "button.piazzetta_multifire_sweetair_sync_clock": "sync_clock",
     "climate.piazzetta_multifire_sweetair": null,
@@ -1212,7 +1261,8 @@
     "switch.piazzetta_multifire_sweetair_chrono_p4_day_wednesday_set": "chrono_p4_wednesday"
   },
   "piazzetta_pellet_level": {
-    "binary_sensor.piazzetta_pellet_level_ris_pellet_ris_get": "pellets_depleted",
+    "binary_sensor.piazzetta_pellet_level_ris_pellet_empty_get": "pellet_hopper_empty",
+    "binary_sensor.piazzetta_pellet_level_ris_pellet_ris_get": "pellet_level_low",
     "binary_sensor.piazzetta_pellet_level_thermostat_contact_get": "external_thermostat",
     "button.piazzetta_pellet_level_sync_clock": "sync_clock",
     "climate.piazzetta_pellet_level": null,
@@ -1271,6 +1321,7 @@
     "button.ravelli_sync_clock": "sync_clock",
     "climate.ravelli": null,
     "number.ravelli_power_set": "power",
+    "sensor.ravelli_accensioni_get": "ignitions",
     "sensor.ravelli_alarms_get": "alarm",
     "sensor.ravelli_clock": "clock",
     "sensor.ravelli_clock_offset": "clock_offset",
@@ -1361,6 +1412,7 @@
     "climate.ravelli_canalization_single": null,
     "climate.ravelli_canalization_single_canalization_single_vent_set": "Canalization Single",
     "number.ravelli_canalization_single_power_set": "power",
+    "sensor.ravelli_canalization_single_accensioni_get": "ignitions",
     "sensor.ravelli_canalization_single_alarms_get": "alarm",
     "sensor.ravelli_canalization_single_clock": "clock",
     "sensor.ravelli_canalization_single_clock_offset": "clock_offset",

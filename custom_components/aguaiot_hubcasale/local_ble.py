@@ -199,7 +199,10 @@ async def read_offsets_with_session(
         except Exception as err:  # noqa: BLE001 - a probe reports and goes on
             errors.append(f"{chunk[0]}-{chunk[-1]}: {type(err).__name__}: {err}")
             continue
-        payload = response.get("pl", {}) if isinstance(response, dict) else {}
+        payload = response.get("pl") if isinstance(response, dict) else None
+        if not isinstance(payload, dict):
+            # dall'originale 2.9.x: una risposta il cui payload non e' un dizionario si scarta
+            payload = {}
         items = payload.get("Items", payload.get("items"))
         vals = payload.get("Values", payload.get("values"))
         if (
